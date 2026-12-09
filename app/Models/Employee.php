@@ -15,7 +15,16 @@ class Employee extends Model
         'user_id',
         'department',
         'phone',
+        'manager_id',
+        'workdays',
     ];
+
+    protected $casts = ['workdays' => 'array'];
+
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'manager_id');
+    }
 
     public function user(): BelongsTo
     {

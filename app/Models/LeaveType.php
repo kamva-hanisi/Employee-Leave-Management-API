@@ -10,9 +10,15 @@ class LeaveType extends Model
 {
     use HasFactory;
 
+    protected $attributes = ['active' => true];
+
     protected $fillable = [
         'name',
+        'annual_days',
+        'active',
     ];
+
+    protected $casts = ['annual_days' => 'integer', 'active' => 'boolean'];
 
     public function leaveRequests(): HasMany
     {

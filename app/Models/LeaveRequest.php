@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LeaveRequest extends Model
 {
@@ -23,6 +24,7 @@ class LeaveRequest extends Model
         'end_date',
         'reason',
         'status',
+        'days_by_year',
     ];
 
     protected function casts(): array
@@ -30,6 +32,7 @@ class LeaveRequest extends Model
         return [
             'start_date' => 'date',
             'end_date' => 'date',
+            'days_by_year' => 'array',
         ];
     }
 
@@ -41,5 +44,10 @@ class LeaveRequest extends Model
     public function leaveType(): BelongsTo
     {
         return $this->belongsTo(LeaveType::class);
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(LeaveEvent::class)->orderBy('id');
     }
 }

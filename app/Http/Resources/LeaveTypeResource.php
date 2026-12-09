@@ -17,6 +17,8 @@ class LeaveTypeResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'annual_days' => $this->annual_days,
+            'active' => $this->active,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];
