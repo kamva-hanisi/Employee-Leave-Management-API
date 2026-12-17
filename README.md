@@ -41,6 +41,28 @@ Run `php artisan migrate --force` against the existing database. Staff accounts 
 
 For a single host, run `npm run build` and serve Laravel from its `public` directory. For separate hosting, run `npm run build:frontend` and deploy `dist` with `VITE_API_BASE_URL` set to the Laravel origin. Set Laravel’s `FRONTEND_URL` to the complete public frontend URL, including the repository path if using GitHub Pages. Keep `APP_URL` pointed at the Laravel host. Configure the API host’s CORS policy for the frontend origin and set a production mail transport. GitHub Pages builds use the repository variable `VITE_API_BASE_URL`.
 
+### Railway and Resend
+
+Use a Railway app service with the Railpack builder and a MySQL service on the same private network. Serve the frontend and API from the app service. Use `npm run build` as the build command, `php artisan migrate --force` as the pre-deploy command, and `/up` as the health check path. Generate a public HTTPS domain for the app service.
+
+Set these variables on the app service:
+
+| Variable | Value |
+| --- | --- |
+| `APP_ENV`, `APP_DEBUG` | `production`, `false` |
+| `APP_KEY` | A new application key from `php artisan key:generate --show`. Keep the key stable across deployments. |
+| `APP_URL`, `FRONTEND_URL` | The same public HTTPS app URL |
+| `DB_CONNECTION`, `DB_URL` | `mysql`, `${{MySQL.MYSQL_URL}}` for a database service named MySQL |
+| `RAILPACK_PHP_EXTENSIONS` | `pdo_mysql` |
+| `RAILPACK_SKIP_MIGRATIONS` | `true` once the pre-deploy migration command is configured |
+| `LOG_CHANNEL`, `QUEUE_CONNECTION`, `SESSION_SECURE_COOKIE` | `stderr`, `sync`, `true` |
+| `MAIL_MAILER`, `MAIL_FROM_NAME` | `resend`, `LeaveDesk` |
+| `RESEND_API_KEY`, `MAIL_FROM_ADDRESS` | The sending API key and an address on the verified Resend domain |
+
+Leave `VITE_API_BASE_URL` unset for this single-host deployment. Add the sender domain to Resend and verify its DNS records before issuing the first invitation. Store the API key as a Railway secret.
+
+After the first deployment, run `php artisan migrate:status` inside the app service. On a new database, run `php artisan db:seed --force` once to add the default leave types. Run `php artisan leave:hr HR_EMAIL --name="HR Administrator"` after email is ready. Confirm delivery and use the emailed setup link to sign in. Then verify an employee can submit a request, a manager can approve it, and the employee’s balance and HR report reflect the decision.
+
 ## Verify
 
 ```bash
