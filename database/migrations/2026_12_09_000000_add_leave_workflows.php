@@ -63,6 +63,20 @@ return new class extends Migration
 
     public function down(): void
     {
+        // MySQL can replace an implicit foreign-key index with the composite index.
+        if (in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            $hasEmployeeIndex = collect(Schema::getIndexes('leave_requests'))->contains(
+                fn (array $index) => $index['name'] !== 'leave_requests_employee_status_dates'
+                    && ($index['columns'][0] ?? null) === 'employee_id'
+            );
+
+            if (! $hasEmployeeIndex) {
+                Schema::table('leave_requests', function (Blueprint $table) {
+                    $table->index('employee_id', 'leave_requests_employee_id_foreign');
+                });
+            }
+        }
+
         Schema::dropIfExists('notifications');
         Schema::dropIfExists('leave_events');
         Schema::dropIfExists('leave_holidays');
